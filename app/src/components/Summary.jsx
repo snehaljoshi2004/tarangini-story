@@ -18,12 +18,15 @@ export function Header({ result, note }) {
   );
 }
 
+// A normal space, so a very large amount can wrap before "crore".
+const bigMoney = (rupees) => money(rupees).replace('\u00a0', ' ');
+
 function Fact({ name, year, children }) {
   return (
     <div className="fact">
       <dt className="small">
         {name}
-        {year && <>, <span className="laptop-only">FY </span>{year}</>}
+        {year && <>, <span className="nowrap"><span className="laptop-only">FY </span>{year}</span></>}
       </dt>
       {children}
     </div>
@@ -47,11 +50,11 @@ export function Summary({ result }) {
         {latest && (
           <>
             <Fact name="Revenue" year={latest.year}>
-              <dd className="big">{money(latest.revenue)}</dd>
+              <dd className="big">{bigMoney(latest.revenue)}</dd>
               <dd><Label type="Filed" /></dd>
             </Fact>
             <Fact name={latest.profit < 0 ? 'Loss' : 'Profit'} year={latest.year}>
-              <dd className="big">{money(Math.abs(latest.profit))}</dd>
+              <dd className="big">{bigMoney(Math.abs(latest.profit))}</dd>
               <dd><Label type="Filed" /></dd>
             </Fact>
             <Fact name="Profit margin" year={latest.year}>

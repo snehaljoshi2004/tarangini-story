@@ -1,6 +1,7 @@
 // Loads the filings, processes them once, then shows the result.
 
 import { useEffect, useState } from 'react';
+import Chart from './components/Chart.jsx';
 import { Header, Summary } from './components/Summary.jsx';
 import { processFilings } from './data/processFilings.js';
 
@@ -43,7 +44,14 @@ export default function App() {
   return (
     <main className="page">
       <Header result={result} note={note} />
-      {result.filings.length ? <Summary result={result} /> : <p className="lead empty">No filings to show yet.</p>}
+      {result.filings.length ? (
+        <>
+          <Summary result={result} />
+          <Chart years={result.years} />
+        </>
+      ) : (
+        <p className="lead empty">No filings to show yet.</p>
+      )}
     </main>
   );
 }

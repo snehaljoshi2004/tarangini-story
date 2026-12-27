@@ -15,6 +15,13 @@ export function money(rupees) {
   return `${sign}₹${withCommas(size / CRORE, 2)}${NBSP}crore`;
 }
 
+// Plain number for the chart, where the unit is written once above it.
+export function inCrore(rupees) {
+  const sign = rupees < 0 ? '−' : '';
+  const size = Math.abs(rupees) / CRORE;
+  return size > 0 && size < 0.005 ? `${sign}<0.01` : `${sign}${withCommas(size, 2)}`;
+}
+
 export const fy = (year) => `FY${NBSP}${year.replace('-', '\u2011')}`;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
