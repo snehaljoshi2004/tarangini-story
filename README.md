@@ -2,7 +2,7 @@
 
 Turns one made-up company's filings into a story a business owner can understand in a minute.
 
-**Status:** the data part is ready. The page comes next.
+**Status:** the data part and the top of the page are ready. The chart comes next.
 
 ## Run it on your PC
 
@@ -11,10 +11,10 @@ You need Node.js 22.12 or newer in the 22 series. Check with `node -v`.
 ```
 cd app
 npm install
-npm run data
-npm test
+npm run dev
 ```
 
+- `npm run dev` starts the page. Open the address it prints, usually http://localhost:5173. Press Ctrl+C to stop.
 - `npm run data` prints the figures, yearly changes and problems found.
 - `npm test` runs the automated tests.
 
@@ -25,8 +25,9 @@ npm test
 | 1 | `cleanFilings.js` | Reads both date formats, converts units to rupees, counts repeated filings once, sorts by date |
 | 2 | `buildYears.js` | Picks the accounts for each year, checks the unit, works out the changes |
 | 3 | `findProblems.js` | Runs one rule for each type of problem |
+| 4 | `writeText.js` | Fills in the headline and summary from the results |
 
-`processFilings.js` runs the three steps in order. The original records are never changed.
+`processFilings.js` runs steps 1 to 3 in order. The page then uses step 4 for its text. The original records are never changed.
 
 ## Labels
 
