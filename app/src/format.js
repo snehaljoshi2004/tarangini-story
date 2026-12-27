@@ -15,6 +15,19 @@ export function money(rupees) {
   return `${sign}₹${withCommas(size / CRORE, 2)}${NBSP}crore`;
 }
 
+// 12000000 -> "₹1.2 crore", for round amounts inside a sentence.
+export const shortMoney = (rupees) => money(rupees).replace(/\.(\d*?)0+(?=\u00a0)/, (_, kept) => (kept ? `.${kept}` : ''));
+
+// The amount exactly as it was filed: (8.91, "lakhs") -> "₹8.91 lakhs"
+export function filedAmount(value, unit) {
+  const number = `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}`;
+  return unit === 'rupees' ? number : `${number}${NBSP}${unit === 'crores' ? 'crore' : unit}`;
+}
+
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+export const numberWord = (n) => NUMBERS[n] ?? n.toLocaleString('en-IN');
+export const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
 // Plain number for the chart, where the unit is written once above it.
 export function inCrore(rupees) {
   const sign = rupees < 0 ? '−' : '';

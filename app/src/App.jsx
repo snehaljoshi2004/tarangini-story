@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Chart from './components/Chart.jsx';
+import { Notes, Story } from './components/Story.jsx';
 import { DirectorsOnPhone, Header, Summary } from './components/Summary.jsx';
 import { processFilings } from './data/processFilings.js';
 
@@ -48,6 +49,8 @@ export default function App() {
         <>
           <Summary result={result} />
           <Chart years={result.years} />
+          <Notes result={result} />
+          <Story result={result} />
           <DirectorsOnPhone directors={result.directors} />
         </>
       ) : (

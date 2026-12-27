@@ -2,7 +2,7 @@
 
 Turns one made-up company's filings into a story a business owner can understand in a minute.
 
-**Status:** the data part, the top of the page and the chart are ready. The notes and year-by-year story come next.
+**Status:** the data part, the top of the page, the chart, the notes and the yearly story are ready. The findings section comes next.
 
 ## Run it on your PC
 
@@ -27,8 +27,9 @@ npm run dev
 | 3 | `findProblems.js` | Runs one rule for each type of problem |
 | 4 | `writeText.js` | Fills in the headline and summary from the results |
 | 5 | `chartData.js` | Works out the length and marks of each chart bar |
+| 6 | `writeStory.js` | Writes the yearly story and the notes, one rule per sentence |
 
-`processFilings.js` runs steps 1 to 3 in order. The page then uses steps 4 and 5 for its text and chart. The original records are never changed.
+`processFilings.js` runs steps 1 to 3 in order. The page then uses steps 4 to 6 for its text and chart. The original records are never changed.
 
 ## Labels
 
@@ -50,3 +51,4 @@ npm run dev
 
 - Two wrong units in a row could be missed.
 - The unit check covers mix-ups between lakhs and crores only.
+- The story covers the years between the first and last financial year in the file. Events outside those years are not told in the story.

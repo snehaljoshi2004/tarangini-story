@@ -25,7 +25,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-h1, h2, h3, p, dl, dd, ol { margin: 0; }
+h1, h2, h3, h4, p, dl, dd, ol { margin: 0; }
 
 .page { max-width: 1080px; margin: 0 auto; padding: 20px 20px 48px; overflow-wrap: anywhere; }
 .small { font-size: 15px; line-height: 21px; color: var(--slate); }
@@ -38,7 +38,7 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 /* Headline */
 .intro { display: flex; flex-direction: column; gap: 12px; padding: 22px 0 20px; }
 h1 { font: 600 clamp(24px, 6.7vw, 27px)/1.3 var(--serif); text-wrap: balance; } /* two lines on most phones */
-h2 { font: 600 27px/35px var(--serif); }
+h2 { font: 600 27px/35px var(--serif); text-wrap: balance; }
 h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .lead { font-size: 17px; line-height: 27px; }
 
@@ -105,6 +105,25 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .check .bar { background: #fff; border: 2px solid var(--slate); }
 .bar-notes, .column-only { display: none; }
 
+/* Notes below the chart */
+.notes { padding-bottom: 36px; font-size: 15px; line-height: 24px; }
+.notes h2 { font: 600 16px/25px var(--sans); margin-bottom: 12px; }
+.notes h3 { font-size: 15px; line-height: 24px; }
+.notes-list { display: grid; gap: 18px; }
+.note { padding-top: 12px; border-top: 1px solid var(--line); }
+.note .label { margin-top: 4px; }
+
+/* Year by year */
+.story { padding: 32px 0; border-top: 1px solid var(--line); }
+.story h2 { margin-bottom: 4px; }
+.story button { margin: 20px 0; }
+.chapter { padding-top: 24px; }
+.chapter h3 { color: var(--link); font-size: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.story-year { padding-top: 14px; }
+.story-year h4 { font-size: 16px; font-weight: 600; }
+.story-year .label { margin-top: 4px; }
+.story-end { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+
 /* Loading, error and empty messages */
 .message { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 64px; }
 .empty { padding: 28px 0; }
@@ -133,6 +152,18 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   .chart { padding: 48px 0 32px; }
   .panel { margin-top: 32px; }
   .panel h3 { margin-bottom: 8px; }
+
+  .notes { padding-bottom: 48px; }
+  .notes-list { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+  .story { padding: 48px 0; }
+  .story > .small { margin-bottom: 24px; }
+  .chapter { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .chapter h3 { font-size: 18px; padding: 0; border: 0; }
+  .story-year { display: grid; grid-template-columns: 76px minmax(0, 1fr) 180px; gap: 24px; align-items: start; padding: 0; }
+  .story-year + .story-year { margin-top: 14px; }
+  .story-year h4 { line-height: 26px; }
+  .story-year .label { margin-top: 2px; }
+  .story-end { margin-top: 0; padding-top: 16px; }
 
   /* Chart: upright columns. --area is the height of the drawing area, --pad leaves space for values. */
   .columns { --pad: 32px; }
