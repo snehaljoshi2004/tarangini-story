@@ -5,6 +5,7 @@ import Chart from './components/Chart.jsx';
 import { Notes, Story } from './components/Story.jsx';
 import { DirectorsOnPhone, Header, Summary } from './components/Summary.jsx';
 import { processFilings } from './data/processFilings.js';
+import { writePageTitle } from './data/writeText.js';
 
 const DATA_FILE = `${import.meta.env.BASE_URL}data/filings.json`;
 
@@ -28,6 +29,9 @@ export default function App() {
       });
   };
   useEffect(load, []);
+
+  const company = state.result?.company;
+  useEffect(() => { document.title = writePageTitle(company); }, [company]);
 
   if (state.status === 'loading') return <main className="page message" role="status">Loading the filings…</main>;
 

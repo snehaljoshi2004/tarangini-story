@@ -29,13 +29,13 @@ describe('The story for the real file', () => {
   test.each([
     ['2016-17', null, 'The company starts in July 2016 with two directors. Its short first year ends in a loss.'],
     ['2017-18', null, 'It moves from a loss to a small profit in its first full year.'],
-    ['2018-19', null, 'Revenue more than doubles and profit grows more than four times. The company also raises ₹0.45 crore by issuing shares.'],
+    ['2018-19', null, 'Revenue more than doubles and profit grows more than four times. The company also raises ₹45 lakh by issuing shares.'],
     ['2019-20', null, 'Revenue falls 7.6%, but costs (revenue minus profit) rise 12.4%. That turns a profit into a loss. The filings don’t say why costs rose.'],
     ['2020-21', 'Not known', 'Filings show Arvind Rao leaving and Farah Khan joining. With no accounts in this file, we can’t see how the business did.'],
-    ['2021-22', null, 'The company is back in profit, with revenue about double FY 2019-20, two years earlier. It later revised these accounts: revenue went up and profit went down.'],
+    ['2021-22', null, 'The company is back in profit, with revenue about double FY 2019-20, two years earlier. These figures come from revised accounts that replaced the originals, with revenue higher and profit lower. The accounts changed, not the business.'],
     ['2022-23', null, 'Profit grows faster than revenue: 81% against 55%. The annual return lists five shareholders, up from two in FY 2017-18.'],
-    ['2023-24', 'Likely', 'If the figures are in crore, revenue grows about 40% and the profit margin barely changes. As filed, in lakhs, revenue would fall by about 99%.'],
-    ['2024-25', null, 'Revenue is 76% higher than in FY 2022-23, the last year before the unit question. The profit margin, 9.1%, is the highest on record.'],
+    ['2023-24', 'Likely', 'The amounts may have been recorded in lakhs instead of crore. In crore, revenue grows about 40% and the profit margin barely changes. In lakhs, as filed, revenue would fall by about 99%.'],
+    ['2024-25', null, 'Revenue is 76% higher than in FY 2022-23, the last year with a certain amount. The profit margin, 9.1%, is the highest on record.'],
   ])('%s has the approved wording', (year, label, text) => {
     expect(entry(result, year)).toEqual({ year, label, text });
   });
@@ -55,7 +55,7 @@ describe('The story for the real file', () => {
 
   test('the two notes have the approved wording', () => {
     expect(writeNotes(result).map((n) => [plain(n.title), plain(n.text), n.label])).toEqual([
-      ['FY 2023-24 may be filed in the wrong unit', 'Filed as ₹8.91 lakhs. ₹8.91 crore fits the years around it better.', 'Likely'],
+      ['FY 2023-24 may have been recorded in lakhs instead of crore', 'The filing says ₹8.91 lakh in revenue. ₹8.91 crore fits the years before and after it much better.', 'Likely'],
       ['The status of a ₹1.2 crore loan can’t be confirmed', 'The filing dates conflict, so we can’t say if money is still owed.', 'Not known'],
     ]);
   });
@@ -83,10 +83,22 @@ describe('The story follows the data', () => {
     });
     const { label, text } = entry(result, '2024-25');
     expect(label).toBe('Not known');
-    expect(text).toContain('Revenue is filed as ₹11.246 lakhs, far below FY 2023-24.');
-    expect(text).not.toContain('crore');
+    expect(text).toContain('Revenue is filed as ₹11.246 lakh, far below FY 2023-24.');
+    expect(text).toContain('It may have been recorded in lakhs instead of crore, or the change may be real');
+    expect(text).not.toMatch(/₹[\d.]+ crore/);
     expect(text).not.toContain('highest on record');
-    expect(plain(writeNotes(result)[0].title)).toBe('The unit for FY 2024-25 needs checking');
+    expect(plain(writeNotes(result)[0].title)).toBe('FY 2024-25: unit needs checking');
+  });
+
+  test('accounts filed again without a "Revised" note are not called revised', () => {
+    const { text } = entry(runWith((_, find) => { delete find('S1171').note; }), '2021-22');
+    expect(text).toContain('These figures come from the latest of several accounts filed for this year, with revenue higher and profit lower.');
+    expect(text).not.toContain('revised');
+  });
+
+  test('a unit mix-up the other way round is described the other way round', () => {
+    const years = [accounts('2019-20', 80, 8, 'lakhs'), accounts('2020-21', 95, 9, 'crores'), accounts('2021-22', 120, 12, 'lakhs')];
+    expect(textOf('2020-21', ...years)).toMatch(/^The amounts may have been recorded in crore instead of lakhs\. In lakhs, revenue grows about 19%/);
   });
 
   test('a missing year with no other filings is only a gap', () => {
@@ -121,8 +133,8 @@ describe('The story follows the data', () => {
   });
 });
 
-test('short amounts drop only zeros after the decimal point', () => {
-  expect([12_000_000, 100_000_000, 10_500_000, 1_000_000_000].map((n) => plain(shortMoney(n)))).toEqual([
-    '₹1.2 crore', '₹10 crore', '₹1.05 crore', '₹100 crore',
+test('amounts in a sentence use lakh below one crore', () => {
+  expect([4_500_000, 9_999_000, 10_000_000, 12_000_000, 100_000_000].map((n) => plain(shortMoney(n)))).toEqual([
+    '₹45 lakh', '₹99.99 lakh', '₹1 crore', '₹1.2 crore', '₹10 crore',
   ]);
 });

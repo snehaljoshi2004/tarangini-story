@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { processFilings } from '../src/data/processFilings.js';
-import { certainYears, writeHeadline, writeSummary } from '../src/data/writeText.js';
+import { certainYears, writeHeadline, writePageTitle, writeSummary } from '../src/data/writeText.js';
 import { money } from '../src/format.js';
 
 const file = new URL('../public/data/filings.json', import.meta.url);
@@ -61,7 +61,12 @@ describe('Headline and summary', () => {
   });
 });
 
+test('the browser tab uses the company name from the data', () => {
+  expect(writePageTitle(processFilings(load()).company)).toBe('Tarangini Packaging Private Limited: story from its filings');
+  expect(writePageTitle(processFilings({ filings: [] }).company)).toBe('Company filings');
+});
+
 test('very small amounts are not shown as zero', () => {
-  expect(plain(money(50_000))).toBe('₹0.50 lakhs');
+  expect(plain(money(50_000))).toBe('₹0.50 lakh');
   expect(plain(money(-310_000))).toBe('−₹0.03 crore');
 });

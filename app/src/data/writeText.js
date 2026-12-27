@@ -18,6 +18,9 @@ function shortName(company) {
   return name && name.length <= LONGEST_NAME ? name : 'This company';
 }
 
+// The browser tab. The full name is used, because the tab has nothing else to identify the company.
+export const writePageTitle = (company) => (company ? `${company}: story from its filings` : 'Company filings');
+
 export function writeHeadline({ company, years }) {
   const name = shortName(company);
   const certain = certainYears(years);

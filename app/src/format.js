@@ -11,17 +11,21 @@ const withCommas = (n, decimals) =>
 export function money(rupees) {
   const size = Math.abs(rupees);
   const sign = rupees < 0 ? '−' : '';
-  if (size > 0 && size < CRORE / 100) return `${sign}₹${withCommas(size / LAKH, 2)}${NBSP}lakhs`;
+  if (size > 0 && size < CRORE / 100) return `${sign}₹${withCommas(size / LAKH, 2)}${NBSP}lakh`;
   return `${sign}₹${withCommas(size / CRORE, 2)}${NBSP}crore`;
 }
 
-// 12000000 -> "₹1.2 crore", for round amounts inside a sentence.
-export const shortMoney = (rupees) => money(rupees).replace(/\.(\d*?)0+(?=\u00a0)/, (_, kept) => (kept ? `.${kept}` : ''));
+// For round amounts inside a sentence: 12000000 -> "₹1.2 crore", 4500000 -> "₹45 lakh"
+export function shortMoney(rupees) {
+  const [size, unit] = rupees < CRORE ? [rupees / LAKH, 'lakh'] : [rupees / CRORE, 'crore'];
+  return `₹${size.toLocaleString('en-IN', { maximumFractionDigits: 2 })}${NBSP}${unit}`;
+}
 
-// The amount exactly as it was filed: (8.91, "lakhs") -> "₹8.91 lakhs"
+// The amount exactly as it was filed: (8.91, "lakhs") -> "₹8.91 lakh"
 export function filedAmount(value, unit) {
   const number = `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}`;
-  return unit === 'rupees' ? number : `${number}${NBSP}${unit === 'crores' ? 'crore' : unit}`;
+  const names = { rupees: '', lakhs: `${NBSP}lakh`, crores: `${NBSP}crore` };
+  return `${number}${names[unit]}`;
 }
 
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];

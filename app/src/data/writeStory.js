@@ -72,6 +72,9 @@ function compareYears(year, earlier, startedLastYear) {
   return bothProfitable(change);
 }
 
+// "recorded in lakhs instead of crore", or the other way round
+const unitMixUp = (unit) => (unit === 'lakhs' ? 'recorded in lakhs instead of crore' : 'recorded in crore instead of lakhs');
+
 function doubtfulUnit(year, earlier) {
   const [likely, filed] = year.unit === 'lakhs' ? ['crore', 'lakhs'] : ['lakhs', 'crore'];
   const asFiled = ((year.filed.revenue - earlier.revenue) / earlier.revenue) * 100;
@@ -81,8 +84,9 @@ function doubtfulUnit(year, earlier) {
     : `the profit margin ${difference > 0 ? 'rises' : 'falls'} to ${year.marginPercent.toFixed(1)}%`;
   const likelyVerb = year.change.revenuePercent > 0 ? 'grows' : 'falls';
   const filedVerb = asFiled > 0 ? `be about ${Math.round(asFiled / 100)} times higher` : `fall by about ${upTo(asFiled)}`;
-  return `If the figures are in ${likely}, revenue ${likelyVerb} about ${upTo(year.change.revenuePercent)} and ${margin}. `
-    + `As filed, in ${filed}, revenue would ${filedVerb}.`;
+  return `The amounts may have been ${unitMixUp(year.unit)}. `
+    + `In ${likely}, revenue ${likelyVerb} about ${upTo(year.change.revenuePercent)} and ${margin}. `
+    + `In ${filed}, as filed, revenue would ${filedVerb}.`;
 }
 
 // What the accounts say about this year, or why they can't say it.
@@ -92,7 +96,7 @@ function aboutTheAccounts(year, years, startedLastYear) {
     const [other] = year.unitComparedWith;
     const direction = year.filed.revenue < years.find((y) => y.year === other).filed.revenue ? 'below' : 'above';
     return `Revenue is filed as ${filedAmount(year.filedAs.revenue, year.unit)}, far ${direction} FY ${other}. `
-      + 'It could be a wrong unit or a real change, so we don’t compare this year.';
+      + `It may have been ${unitMixUp(year.unit)}, or the change may be real, so we don’t compare this year.`;
   }
   if (year.revenue === null || year.profit === null) return 'Some figures in these accounts can’t be read, so we don’t compare this year.';
   if (!year.change) {
@@ -108,7 +112,7 @@ function aboutTheAccounts(year, years, startedLastYear) {
     const certain = year.changeFromLastCertainYear;
     const result = year.profit < 0 ? 'The company makes a loss.' : '';
     if (!certain) return result || 'The company makes a profit.';
-    return `Revenue is ${comparedWith(certain.revenuePercent, certain.from)}, the last year before the unit question. ${result}`.trim();
+    return `Revenue is ${comparedWith(certain.revenuePercent, certain.from)}, the last year with a certain amount. ${result}`.trim();
   }
   return compareYears(year, earlier, startedLastYear);
 }
@@ -138,7 +142,7 @@ function aboutDirectors(year) {
 function aboutMoneyRaised(year) {
   const raised = year.events.filter((e) => e.form === 'Share allotment' && e.raised_inr > 0);
   const total = raised.reduce((sum, e) => sum + e.raised_inr, 0);
-  return total ? `The company also raises ${money(total)} by issuing shares.` : '';
+  return total ? `The company also raises ${shortMoney(total)} by issuing shares.` : '';
 }
 
 function aboutLoans(year) {
@@ -148,12 +152,19 @@ function aboutLoans(year) {
     .join(' ');
 }
 
+// Makes clear that the accounts changed, not the business.
 function aboutRevision(year) {
   const first = year.earlierVersions[0];
   if (!first || [first.revenueRupees, first.profitRupees, year.filed.revenue, year.filed.profit].includes(null)) return '';
-  const moved = (now, before) => (now === before ? 'stayed the same' : now > before ? 'went up' : 'went down');
-  const start = year.markedRevised ? 'It later revised these accounts' : 'These accounts were filed more than once';
-  return `${start}: revenue ${moved(year.filed.revenue, first.revenueRupees)} and profit ${moved(year.filed.profit, first.profitRupees)}.`;
+  const start = year.markedRevised
+    ? 'These figures come from revised accounts that replaced the originals'
+    : 'These figures come from the latest of several accounts filed for this year';
+  const moved = (now, before) => (now === before ? 'the same' : now > before ? 'higher' : 'lower');
+  const revenue = moved(year.filed.revenue, first.revenueRupees);
+  const profit = moved(year.filed.profit, first.profitRupees);
+  if (revenue === 'the same' && profit === 'the same') return `${start}, with the same revenue and profit.`;
+  const difference = revenue === profit ? `revenue and profit both ${revenue}` : `revenue ${revenue} and profit ${profit}`;
+  return `${start}, with ${difference}. The accounts changed, not the business.`;
 }
 
 function aboutShareholders(year, years) {
@@ -248,14 +259,14 @@ export function writeNotes({ problems, years, filings }) {
     if (p.type === 'unit-likely-wrong') {
       return {
         type: p.type, label: LABEL.likely,
-        title: tidy(`FY ${p.year} may be filed in the wrong unit`),
-        text: `Filed as ${filed}. ${money(year.revenue)} fits the years around it better.`,
+        title: tidy(`FY ${p.year} may have been ${unitMixUp(year.unit)}`),
+        text: `The filing says ${filed} in revenue. ${money(year.revenue)} fits the years before and after it much better.`,
       };
     }
     return {
       type: p.type, label: LABEL.notKnown,
-      title: tidy(`The unit for FY ${p.year} needs checking`),
-      text: tidy(`Filed as ${filed}, very different from FY ${year.unitComparedWith[0]}. It could be a wrong unit or a real change.`),
+      title: tidy(`FY ${p.year}: unit needs checking`),
+      text: tidy(`The filing says ${filed} in revenue, very different from FY ${year.unitComparedWith[0]}. It may have been ${unitMixUp(year.unit)}, or the change may be real.`),
     };
   });
   // The unit note comes first, because it explains the dashed bar just above.
