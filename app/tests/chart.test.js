@@ -27,6 +27,14 @@ describe('Chart', () => {
     expect(revenue.below).toBe(0);
   });
 
+  test('losses keep room on the left, and only when there are losses', () => {
+    expect(profit.leftRoom).toBe('−0.23'.length);
+    expect(revenue.leftRoom).toBe(0);
+    // "8.91 Likely" is the longest value, but its shorter bar leaves some room to spare.
+    expect(revenue.rightRoom).toBeLessThan('8.91 Likely'.length);
+    expect(revenue.rightRoom).toBeGreaterThan('11.25'.length);
+  });
+
   test('the missing year has no bar in either chart', () => {
     for (const chart of [revenue, profit]) {
       expect(barFor(chart, '2020-21')).toMatchObject({ size: null, text: null, missing: 'No accounts' });

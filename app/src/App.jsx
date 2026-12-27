@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Chart from './components/Chart.jsx';
-import { Header, Summary } from './components/Summary.jsx';
+import { DirectorsOnPhone, Header, Summary } from './components/Summary.jsx';
 import { processFilings } from './data/processFilings.js';
 
 const DATA_FILE = `${import.meta.env.BASE_URL}data/filings.json`;
@@ -48,6 +48,7 @@ export default function App() {
         <>
           <Summary result={result} />
           <Chart years={result.years} />
+          <DirectorsOnPhone directors={result.directors} />
         </>
       ) : (
         <p className="lead empty">No filings to show yet.</p>

@@ -4,6 +4,21 @@
 import { inCrore } from '../format.js';
 import { LABEL } from './buildYears.js';
 
+// Sideways bars have losses labelled on the left and other values on the right.
+// Returns the room to keep on each side, in characters. A label beside a short bar
+// can use the empty space next to it, so it needs less room of its own.
+const SMALLEST_AREA = 10; // the bars always have at least about this much width, in characters
+
+function labelSpace(bars, below) {
+  const room = (list, emptyShare) => Math.max(0, ...list.map((b) =>
+    `${b.text} ${b.mark}`.trim().length - emptyShare(b) * SMALLEST_AREA));
+  const drawn = bars.filter((b) => b.size !== null);
+  return {
+    leftRoom: room(drawn.filter((b) => b.isLoss), (b) => below - b.size),
+    rightRoom: room(drawn.filter((b) => !b.isLoss), (b) => 1 - below - b.size),
+  };
+}
+
 // `field` is "revenue" or "profit". Sizes are shares of the drawing area, from 0 to 1.
 export function buildChart(years, field) {
   const values = years.map((y) => y[field]).filter((v) => v !== null);
@@ -33,9 +48,6 @@ export function buildChart(years, field) {
     };
   });
 
-  return {
-    bars,
-    below: Math.abs(lowest) / range, // the share of the drawing area below the zero line
-    longestLabel: Math.max(0, ...bars.map((b) => `${b.text ?? ''} ${b.mark}`.trim().length)),
-  };
+  const below = Math.abs(lowest) / range; // the share of the drawing area below the zero line
+  return { bars, below, ...labelSpace(bars, below) };
 }

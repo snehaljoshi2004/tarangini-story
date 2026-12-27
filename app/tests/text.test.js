@@ -20,7 +20,7 @@ const story = (company, ...filings) => {
 describe('Headline and summary', () => {
   test('the real file gives the approved wording', () => {
     const result = processFilings(load());
-    expect(plain(writeHeadline(result))).toBe('Tarangini Packaging grew to ₹11.25 crore in revenue, with two loss-making years on record');
+    expect(plain(writeHeadline(result))).toBe('Tarangini Packaging grew to ₹11.25 crore in revenue');
     expect(plain(writeSummary(result).text)).toBe(
       'It filed losses for FY 2016-17 and FY 2019-20. From FY 2021-22 to FY 2024-25, revenue grew about 2.7 times and profit about 3.4 times.',
     );
@@ -40,7 +40,7 @@ describe('Headline and summary', () => {
 
   test('one year of accounts makes no growth claim', () => {
     expect(story('Asha Foods', accounts('2020-21', 2, -0.1))).toEqual({
-      headline: 'Asha Foods had ₹2.00 crore in revenue in FY 2020-21, with one loss-making year on record',
+      headline: 'Asha Foods had ₹2.00 crore in revenue in FY 2020-21',
       summary: 'It filed a loss for FY 2020-21.',
     });
   });

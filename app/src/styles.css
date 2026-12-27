@@ -9,6 +9,7 @@
   --link: #1d4e89;
   --amber: #865300;    /* likely values only */
   --line: #cdd3db;
+  --mist: #f3f5f8;     /* light panels */
   --serif: 'IBM Plex Serif', Georgia, serif;
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
 }
@@ -35,8 +36,8 @@ h1, h2, h3, p, dl, dd, ol { margin: 0; }
 .company { font-weight: 600; }
 
 /* Headline */
-.intro { display: flex; flex-direction: column; gap: 14px; padding: 28px 0 24px; }
-h1 { font: 600 32px/41px var(--serif); }
+.intro { display: flex; flex-direction: column; gap: 12px; padding: 22px 0 20px; }
+h1 { font: 600 clamp(24px, 6.7vw, 27px)/1.3 var(--serif); text-wrap: balance; } /* two lines on most phones */
 h2 { font: 600 27px/35px var(--serif); }
 h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .lead { font-size: 17px; line-height: 27px; }
@@ -55,45 +56,49 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .label-not-known .label-symbol { border-radius: 50%; }
 
 /* Key figures */
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; padding: 20px 0; border: solid var(--line); border-width: 1px 0; }
+/* On a phone these sit in a light panel. A laptop uses plain lines, set further down. */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 18px 14px; background: var(--mist); border-radius: 4px; }
+.facts .margin { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--line); }
+.facts .directors { display: none; }
+.directors-phone { padding: 20px 0; border-top: 1px solid var(--line); }
+.directors-phone:empty { display: none; }
 .facts:empty { display: none; }
-.big { font-size: 22px; line-height: 30px; font-weight: 600; }
+.big { font-size: clamp(20px, 6.2vw, 24px); line-height: 32px; font-weight: 600; } /* fits "₹11.25 crore" on narrow phones */
 .nowrap { white-space: nowrap; }
 .names { font-weight: 600; line-height: 23px; margin: 3px 0 4px; }
 
 /* Chart: sideways bars. --size and --below come from chartData.js. */
-.chart { padding: 32px 0; }
+.chart { padding: 28px 0 24px; }
 .chart h2 { margin-bottom: 4px; }
 .chart button { margin-top: 20px; }
-.panel { --bar-color: var(--deep-blue); margin-top: 24px; }
+.panel { --bar-color: var(--deep-blue); margin-top: 18px; }
 .panel-profit { --bar-color: var(--mid-blue); }
-.panel h3 { margin-bottom: 8px; }
-/* --label-width keeps room for the longest value. Most characters are narrower than 1ch. */
-.bars { list-style: none; padding: 0; --label-width: calc(var(--label-chars) * 0.85ch + 14px); }
-.bar-item { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 38px; }
+.panel h3 { margin-bottom: 4px; }
+/* Each row is: room for loss values, the drawing area, room for other values. */
+.bars { list-style: none; padding: 0; --left: 0px; --right: calc(var(--right-room) * 0.85ch + 14px); }
+.bars.has-losses { --left: calc(var(--left-room) * 0.95ch + 8px); }
+.bar-item { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 28px; }
 .bar-year { font-size: 15px; font-weight: 500; white-space: nowrap; }
-.bar-track { position: relative; height: 38px; }
+.bar-track { position: relative; height: 28px; }
 .bar {
-  position: absolute; top: 8px; height: 22px; background: var(--bar-color);
-  left: calc((100% - var(--label-width)) * var(--below));
-  width: max(3px, calc((100% - var(--label-width)) * var(--size)));
+  position: absolute; top: 7px; height: 14px; background: var(--bar-color);
+  left: calc(var(--left) + (100% - var(--left) - var(--right)) * var(--below));
+  width: max(3px, calc((100% - var(--left) - var(--right)) * var(--size)));
 }
 .bar-value {
-  position: absolute; top: 6px; font-weight: 600; white-space: nowrap;
-  left: calc((100% - var(--label-width)) * (var(--below) + var(--size)) + 10px);
+  position: absolute; top: 1px; font-weight: 600; white-space: nowrap;
+  left: calc(var(--left) + (100% - var(--left) - var(--right)) * (var(--below) + var(--size)) + 9px);
 }
-.loss .bar {
-  background: var(--rust); left: auto;
-  right: calc(100% - (100% - var(--label-width)) * var(--below));
-}
-.loss .bar-value { color: var(--rust); left: calc((100% - var(--label-width)) * var(--below) + 8px); }
+/* Losses grow to the left of the zero line, with their value beside them */
+.loss .bar { background: var(--rust); left: auto; right: calc(var(--right) + (100% - var(--left) - var(--right)) * (1 - var(--below))); }
+.loss .bar-value { color: var(--rust); left: auto; right: calc(var(--right) + (100% - var(--left) - var(--right)) * (1 - var(--below) + var(--size)) + 7px); }
 /* The zero line, only needed when there are losses */
 .has-losses .bar-track::before {
   content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink);
-  left: calc((100% - var(--label-width)) * var(--below));
+  left: calc(var(--left) + (100% - var(--left) - var(--right)) * var(--below));
 }
 .has-losses .bar-track:has(.bar-missing)::before { display: none; }
-.bar-missing { position: absolute; top: 8px; font-size: 15px; line-height: 21px; color: var(--slate); }
+.bar-missing { position: absolute; top: 3px; font-size: 15px; line-height: 21px; color: var(--slate); }
 .bar-mark { font-size: 15px; font-weight: 500; }
 .likely .bar { background: #fff7e8; border: 2px dashed var(--amber); }
 .likely .bar-value, .likely .bar-notes { color: var(--amber); }
@@ -114,9 +119,12 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   .header { display: flex; justify-content: space-between; gap: 32px; padding-bottom: 16px; }
   .header .small { text-align: right; }
   .intro { gap: 16px; padding: 48px 0 36px; }
-  h1 { font-size: 44px; line-height: 54px; max-width: 900px; text-wrap: balance; }
+  h1 { font-size: 44px; line-height: 54px; max-width: 900px; }
   .lead { font-size: 18px; line-height: 30px; }
-  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 24px 0; }
+  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 24px 0; background: none; border: solid var(--line); border-width: 1px 0; border-radius: 0; }
+  .facts .margin { grid-column: auto; padding-top: 0; border-top: 0; }
+  .facts .directors { display: flex; }
+  .directors-phone { display: none; }
   .fact { display: flex; flex-direction: column; gap: 4px; }
   .big { font-size: 26px; line-height: 34px; }
   .names { font-size: 18px; line-height: 26px; margin: 0; }
@@ -124,6 +132,7 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   h3 { font-size: 18px; line-height: 26px; }
   .chart { padding: 48px 0 32px; }
   .panel { margin-top: 32px; }
+  .panel h3 { margin-bottom: 8px; }
 
   /* Chart: upright columns. --area is the height of the drawing area, --pad leaves space for values. */
   .columns { --pad: 32px; }
@@ -142,7 +151,7 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   .columns .bar { top: auto; right: auto; left: calc(50% - 28px); width: 56px; max-width: 80%; bottom: var(--zero); height: max(3px, calc(var(--area) * var(--size))); }
   .columns .bar-value { top: auto; left: 0; right: 0; bottom: calc(var(--zero) + var(--area) * var(--size) + 4px); }
   .columns .loss .bar { bottom: auto; top: calc(100% - var(--zero)); }
-  .columns .loss .bar-value { left: 0; bottom: auto; top: calc(100% - var(--zero) + var(--area) * var(--size) + 4px); }
+  .columns .loss .bar-value { left: 0; right: 0; bottom: auto; top: calc(100% - var(--zero) + var(--area) * var(--size) + 4px); }
   .columns .likely .bar { border-bottom: 0; }
   .columns .bar-missing { top: auto; left: 0; right: 0; bottom: calc(var(--zero) + 8px); line-height: 20px; padding: 0 8px; }
   .columns .bar-mark { display: none; }

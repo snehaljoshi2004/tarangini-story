@@ -33,13 +33,13 @@ function Bar({ bar }) {
 }
 
 function Panel({ title, years, field }) {
-  const { bars, below, longestLabel } = buildChart(years, field);
+  const { bars, below, leftRoom, rightRoom } = buildChart(years, field);
   return (
     <div className={`panel panel-${field}`}>
       <h3>{title}</h3>
       <ol
         className={below > 0 ? 'bars has-losses' : 'bars'}
-        style={{ '--below': below, '--label-chars': longestLabel }}
+        style={{ '--below': below, '--left-room': leftRoom, '--right-room': rightRoom }}
       >
         {bars.map((bar) => <Bar key={bar.year} bar={bar} />)}
       </ol>

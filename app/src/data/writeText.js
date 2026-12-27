@@ -5,7 +5,6 @@
 import { fy, joinWords, money } from '../format.js';
 import { LABEL } from './buildYears.js';
 
-const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const LONGEST_NAME = 40;
 
 // Only years we can rely on: filed figures with no doubt about the unit.
@@ -25,15 +24,11 @@ export function writeHeadline({ company, years }) {
   if (!certain.length) return `${name}: what the filings show`;
 
   const latest = certain.at(-1);
+  // Losses are not mentioned here, because the summary below the headline names those years.
   const grew = certain.length > 1 && latest.revenue > certain[0].revenue;
-  const start = grew
+  return grew
     ? `${name} grew to ${money(latest.revenue)} in revenue`
     : `${name} had ${money(latest.revenue)} in revenue in ${fy(latest.year)}`;
-
-  const losses = years.filter((y) => y.profit < 0).length;
-  if (!losses) return start;
-  // "On record", because a year with no accounts could also have been a loss.
-  return `${start}, with ${NUMBERS[losses] ?? losses} loss\u2011making ${losses === 1 ? 'year' : 'years'} on record`;
 }
 
 function growth(now, before) {
