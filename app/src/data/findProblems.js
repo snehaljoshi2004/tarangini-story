@@ -5,6 +5,7 @@
 // level 3 = how we handled the data
 
 import { LABEL } from './buildYears.js';
+import { asText } from '../format.js';
 import { RUPEES_IN, startOfYear } from './cleanFilings.js';
 
 const ids = (records) => records.map((r) => r.id);
@@ -13,7 +14,8 @@ const ids = (records) => records.map((r) => r.id);
 // We can't tell if it is one loan or two, so the status is Not known and no date is changed.
 function loanDatesConflict({ filings }) {
   const loanKey = (f) => `${String(f.lender).trim().toLowerCase()}|${f.amount_inr}`;
-  const dated = filings.filter((f) => f.date);
+  // Without a lender and an amount, two loan records can't be matched.
+  const dated = filings.filter((f) => f.date && f.id && f.lender && f.amount_inr > 0);
   const registered = dated.filter((f) => f.form === 'Loan registered');
   return dated
     .filter((f) => f.form === 'Loan repaid')
@@ -80,6 +82,14 @@ function figuresNotUsable({ years }) {
   }));
 }
 
+function revenueNegative({ years }) {
+  return years.filter((y) => y.filed.revenue < 0).map((y) => ({
+    type: 'revenue-negative', level: 2, label: LABEL.notKnown, year: y.year, filings: [y.source],
+    found: `Revenue for ${y.year} is filed as a negative amount.`,
+    handled: 'It is shown as filed, but left out of growth figures.',
+  }));
+}
+
 function sameFilingRepeated({ filings }) {
   return filings.filter((f) => f.copies.length > 1).map((f) => ({
     type: 'duplicate-filing', level: 3, label: LABEL.filed, filings: [f.id],
@@ -128,14 +138,14 @@ function notInDateOrder({ filings, raw }) {
 function recordsUnclear({ filings, unreadable }) {
   const problems = filings.filter((f) => !f.date).map((f) => ({
     type: 'date-unclear', level: 2, label: LABEL.notKnown, filings: [f.id],
-    found: `The filing date "${f.filed}" can't be read.`,
+    found: f.original.filed === undefined ? 'No filing date is given.' : `The filing date "${asText(f.original.filed)}" can't be read.`,
     handled: 'The record is kept and listed under "Date unclear".',
   }));
   filings
     .filter((f) => ['Accounts', 'Annual return'].includes(f.form) && startOfYear(f.financial_year) === null)
     .forEach((f) => problems.push({
       type: 'year-unclear', level: 2, label: LABEL.notKnown, filings: [f.id],
-      found: `The financial year "${f.financial_year}" can't be read.`,
+      found: `The financial year (${asText(f.financial_year)}) can't be read.`,
       handled: 'The record is kept in the filing list, but not placed in any year.',
     }));
   if (unreadable.length) problems.push({
@@ -148,7 +158,7 @@ function recordsUnclear({ filings, unreadable }) {
 
 const RULES = [
   loanDatesConflict, unitLooksWrong,
-  accountsMissing, accountsFiledAgain, annualReturnsMissing, figuresNotUsable, sameIdDifferentDetails, recordsUnclear,
+  accountsMissing, accountsFiledAgain, annualReturnsMissing, figuresNotUsable, revenueNegative, sameIdDifferentDetails, recordsUnclear,
   sameFilingRepeated, mixedFormats, notInDateOrder,
 ];
 

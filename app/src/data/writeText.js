@@ -29,8 +29,10 @@ export function writeHeadline({ company, years }) {
   const latest = certain.at(-1);
   // Losses are not mentioned here, because the summary below the headline names those years.
   const grew = certain.length > 1 && latest.revenue > certain[0].revenue;
+  // If the newest year can't be used, name the year we did use.
+  const inYear = latest === years.at(-1) ? '' : ` in ${fy(latest.year)}`;
   return grew
-    ? `${name} grew to ${money(latest.revenue)} in revenue`
+    ? `${name} grew to ${money(latest.revenue)} in revenue${inYear}`
     : `${name} had ${money(latest.revenue)} in revenue in ${fy(latest.year)}`;
 }
 

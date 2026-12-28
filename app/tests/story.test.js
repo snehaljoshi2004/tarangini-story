@@ -96,6 +96,16 @@ describe('The story follows the data', () => {
     expect(text).not.toContain('revised');
   });
 
+  test('several loans in one year are told as one total', () => {
+    const loan = (id, amount_inr) => ({ id, form: 'Loan registered', filed: '2020-06-01', lender: `Bank ${id}`, amount_inr });
+    const text = textOf('2020-21', accounts('2019-20', 2, 0.2), accounts('2020-21', 3, 0.3), loan('A', 2_000_000), loan('B', 2_500_000));
+    expect(text).toContain('Two loans are registered, ₹45 lakh in total.');
+  });
+
+  test('negative revenue is not called "no revenue"', () => {
+    expect(textOf('2020-21', accounts('2019-20', 2, 0.2), accounts('2020-21', -1, -2))).toBe('Revenue is filed as a negative amount, so we don’t compare this year.');
+  });
+
   test('a unit mix-up the other way round is described the other way round', () => {
     const years = [accounts('2019-20', 80, 8, 'lakhs'), accounts('2020-21', 95, 9, 'crores'), accounts('2021-22', 120, 12, 'lakhs')];
     expect(textOf('2020-21', ...years)).toMatch(/^The amounts may have been recorded in crore instead of lakhs\. In lakhs, revenue grows about 19%/);

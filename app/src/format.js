@@ -21,11 +21,19 @@ export function shortMoney(rupees) {
   return `₹${size.toLocaleString('en-IN', { maximumFractionDigits: 2 })}${NBSP}${unit}`;
 }
 
+// Any value from the file as plain text, even if it isn't text or a number.
+export function asText(value) {
+  if (value === undefined || value === null || value === '') return 'not given';
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+}
+
 // The amount exactly as it was filed: (8.91, "lakhs") -> "₹8.91 lakh"
 export function filedAmount(value, unit) {
-  const number = `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}`;
   const names = { rupees: '', lakhs: `${NBSP}lakh`, crores: `${NBSP}crore` };
-  return `${number}${names[unit]}`;
+  // Something we can't read is repeated as it is, without a ₹ sign.
+  if (typeof value !== 'number' || !Object.hasOwn(names, unit)) return `${asText(value)} (unit: ${asText(unit)})`;
+  const number = Math.abs(value).toLocaleString('en-IN', { maximumFractionDigits: 4 });
+  return `${value < 0 ? '−' : ''}₹${number}${names[unit]}`;
 }
 
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];

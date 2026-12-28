@@ -57,7 +57,7 @@ describe('Headline and summary', () => {
     Object.assign(raw.filings.find((f) => f.id === 'S1266'), { revenue: 11.246, profit: 1.023 });
     const result = processFilings(raw);
     expect(certainYears(result.years).at(-1).year).toBe('2023-24');
-    expect(plain(writeHeadline(result))).toContain('₹8.91 crore');
+    expect(plain(writeHeadline(result))).toBe('Tarangini Packaging grew to ₹8.91 crore in revenue in FY 2023-24');
   });
 });
 

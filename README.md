@@ -2,7 +2,7 @@
 
 Turns one made-up company's filings into a story a business owner can understand in a minute.
 
-**Status:** the data part, the top of the page, the chart, the notes, the yearly story and the findings are ready. The full filing list and detailed figures come next.
+**Status:** all sections of the page are built. Publishing comes next.
 
 ## Run it on your PC
 
@@ -18,6 +18,20 @@ npm run dev
 - `npm run data` prints the figures, yearly changes and problems found.
 - `npm test` runs the automated tests.
 
+## Test files
+
+These show how the page handles unusual data. Start the page with `npm run dev`, then open:
+
+| Link | What it shows |
+|---|---|
+| http://localhost:5173/?data=empty | No filings |
+| http://localhost:5173/?data=wrong | Bad dates, unknown units, text instead of numbers, missing fields |
+| http://localhost:5173/?data=broken | A file that is not valid JSON |
+| http://localhost:5173/?data=long | A very long company name, director and lender |
+| http://localhost:5173/?data=many | 40 years and more than 200 filings |
+
+The files are in `app/public/data/tests`. Only these names work, and each page says it shows test data.
+
 ## How the data is processed
 
 | Step | File in `app/src/data` | What it does |
@@ -29,8 +43,9 @@ npm run dev
 | 5 | `chartData.js` | Works out the length and marks of each chart bar |
 | 6 | `writeStory.js` | Writes the yearly story and the notes, one rule per sentence |
 | 7 | `writeFindings.js` | Writes what was found and how it was handled |
+| 8 | `writeDetails.js` | Writes the filing list, the detailed figures and the assumptions |
 
-`processFilings.js` runs steps 1 to 3 in order. The page then uses steps 4 to 7 for its text and chart. The original records are never changed.
+`processFilings.js` runs steps 1 to 3 in order. The page then uses steps 4 to 8 for its text and chart. The original records are never changed.
 
 ## Labels
 

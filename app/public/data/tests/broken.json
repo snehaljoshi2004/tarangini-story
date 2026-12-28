@@ -1,0 +1,5 @@
+{
+ "note": "Test data. This file is cut off on purpose, so it is not valid JSON.",
+ "company": "Broken Example Private Limited",
+ "filings": [
+  { "id": "S1001", "form": "Incorporation", "filed": "2016-07-

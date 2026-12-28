@@ -112,6 +112,7 @@ function missingReturnsFinding(problem, { years }) {
 
 const TITLES = {
   'figures-not-usable': (p) => `Some ${fy(p.year)} figures can’t be used`,
+  'revenue-negative': (p) => `${fy(p.year)} revenue is negative`,
   'same-id-different-details': (p) => `${p.filings[0]} is used more than once`,
   'date-unclear': (p) => `The date of ${p.filings[0] ?? 'one record'} can’t be read`,
   'year-unclear': (p) => `The year of ${p.filings[0] ?? 'one record'} can’t be read`,

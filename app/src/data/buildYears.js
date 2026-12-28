@@ -143,8 +143,8 @@ export function currentDirectors(filings) {
   let asOf = null;
   for (const f of filings) {
     if (f.form === 'Incorporation' && Array.isArray(f.directors)) names = [...f.directors];
-    else if (f.form === 'Director joined') names = [...names.filter((n) => n !== f.name), f.name];
-    else if (f.form === 'Director left') names = names.filter((n) => n !== f.name);
+    else if (f.form === 'Director joined' && f.name) names = [...names.filter((n) => n !== f.name), f.name];
+    else if (f.form === 'Director left' && f.name) names = names.filter((n) => n !== f.name);
     else continue;
     asOf = f.date ?? asOf;
   }

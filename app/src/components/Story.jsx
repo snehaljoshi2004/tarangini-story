@@ -44,7 +44,7 @@ export function Story({ result }) {
   return (
     <section className="story" aria-labelledby="story-title">
       <h2 id="story-title">What happened, year by year</h2>
-      <p className="small">Comparisons are calculated from filed figures unless marked.</p>
+      <p className="small">Comparisons are calculated from filed figures unless marked.<span className="laptop-only"> Exact figures and filing IDs are in the details at the end.</span></p>
       {chapters.map((chapter) => (
         <div className="chapter" key={chapter.years[0].year}>
           <h3>{chapter.name}</h3>

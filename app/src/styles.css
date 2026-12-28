@@ -153,6 +153,37 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .data-handling { display: grid; gap: 6px; padding-left: 20px; font-size: 15px; line-height: 23px; }
 .nothing-found { margin-top: 12px; }
 
+/* Closed sections: all filings, and detailed figures */
+.details { border-top: 1px solid var(--ink); }
+.details details { border-bottom: 1px solid var(--line); }
+.details summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-weight: 600; cursor: pointer; list-style: none; }
+.details summary::-webkit-details-marker { display: none; }
+.details summary::after { content: '+'; font-size: 24px; font-weight: 400; }
+.details details[open] > summary::after { content: '−'; }
+.details-body { padding: 4px 0 32px; font-size: 15px; line-height: 23px; }
+.details-body h3 { margin: 28px 0 10px; font-size: 16px; }
+.details-body h3:first-child { margin-top: 4px; }
+.details-body ul { display: grid; gap: 6px; padding-left: 20px; }
+.details-body .label + ul { margin-top: 8px; }
+.details-body button { margin-top: 20px; }
+.meanings { display: grid; gap: 12px; }
+
+/* Tables: one card per row on a phone */
+.table { display: block; width: 100%; margin-top: 14px; border-collapse: collapse; text-align: left; }
+.table tbody, .table tr, .table td { display: block; padding: 0; }
+.table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.table tr { padding: 12px 0; border-top: 1px solid var(--line); }
+.table td[data-title] { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px; }
+.table td[data-title]::before { content: attr(data-title); color: var(--slate); }
+.table .card-title { font-size: 16px; font-weight: 600; }
+.table .card-date { color: var(--slate); }
+.remark { margin: 6px 0; }
+.remark .label { align-items: flex-start; }
+.remark .label-symbol { margin-top: 2px; }
+
+/* Only on test files */
+.test-note { margin-bottom: 20px; padding: 10px 14px; background: var(--mist); font-size: 15px; line-height: 23px; }
+
 /* Loading, error and empty messages */
 .message { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 64px; }
 .empty { padding: 28px 0; }
@@ -201,6 +232,18 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   .main-findings h4 { font-size: 18px; line-height: 26px; }
   .records { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 15px; line-height: 24px; }
   .gaps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+
+  .details summary { min-height: 64px; font-size: 17px; }
+  .meanings { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .table { display: table; table-layout: fixed; }
+  .table tbody { display: table-row-group; }
+  .table thead { position: static; display: table-header-group; clip-path: none; }
+  .table tr { display: table-row; }
+  .table th, .table td, .table td[data-title] { display: table-cell; padding: 10px 16px 10px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .table th { font-weight: 600; color: var(--slate); }
+  .table td[data-title]::before { content: none; }
+  .table .card-title { font-size: 15px; }
+  .table .card-date { color: inherit; }
 
   /* Chart: upright columns. --area is the height of the drawing area, --pad leaves space for values. */
   .columns { --pad: 32px; }

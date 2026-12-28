@@ -1,0 +1,171 @@
+{
+ "note": "Test data, made up.",
+ "company": "Wrong Values Example Private Limited",
+ "filings": [
+  {
+   "id": "T01",
+   "form": "Incorporation",
+   "filed": "2017-05-10",
+   "financial_year": null,
+   "directors": [
+    "Asha Test",
+    null,
+    {
+     "first": "Object"
+    }
+   ],
+   "capital_inr": "one lakh"
+  },
+  {
+   "id": "T02",
+   "form": "Accounts",
+   "filed": "2018-10-30",
+   "financial_year": "2017-18",
+   "unit": "lakhs",
+   "revenue": 50,
+   "profit": 2
+  },
+  {
+   "id": "T03",
+   "form": "Accounts",
+   "filed": "31/02/2019",
+   "financial_year": "2018-19",
+   "unit": "lakhs",
+   "revenue": 60,
+   "profit": 3
+  },
+  {
+   "id": "T04",
+   "form": "Accounts",
+   "filed": "2020-10-30",
+   "financial_year": "2019-20",
+   "unit": "millions",
+   "revenue": 7,
+   "profit": 1
+  },
+  {
+   "id": "T05",
+   "form": "Accounts",
+   "filed": "2021-10-30",
+   "financial_year": "2020-21",
+   "unit": "lakhs",
+   "revenue": "eighty",
+   "profit": 4
+  },
+  {
+   "id": "T06",
+   "form": "Accounts",
+   "filed": "2022-10-30",
+   "financial_year": "2021-22",
+   "unit": "lakhs",
+   "revenue": 95,
+   "profit": null
+  },
+  {
+   "id": "T07",
+   "form": "Accounts",
+   "filed": "2023-10-30",
+   "financial_year": "last year",
+   "unit": "lakhs",
+   "revenue": 110,
+   "profit": 6
+  },
+  {
+   "id": "T08",
+   "form": "Accounts",
+   "filed": "2023-10-30",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 120,
+   "profit": 8
+  },
+  {
+   "id": "T08",
+   "form": "Accounts",
+   "filed": "2023-10-30",
+   "financial_year": "2022-23",
+   "unit": "lakhs",
+   "revenue": 125,
+   "profit": 8
+  },
+  {
+   "id": "T09",
+   "form": "Accounts",
+   "filed": "2024-10-30",
+   "financial_year": "2023-24",
+   "unit": "lakhs",
+   "revenue": -5,
+   "profit": -9
+  },
+  {
+   "id": "T10",
+   "form": "Accounts",
+   "filed": "2025-10-30",
+   "financial_year": "2024-25",
+   "unit": "lakhs",
+   "revenue": 1.5,
+   "profit": 0.1
+  },
+  {
+   "id": "T11",
+   "form": "Loan repaid",
+   "filed": "2019-01-01",
+   "financial_year": null,
+   "lender": {
+    "bank": "Object Bank"
+   },
+   "amount_inr": null
+  },
+  {
+   "id": "T12",
+   "form": "Loan registered",
+   "filed": "2020-01-01",
+   "financial_year": null,
+   "lender": {
+    "bank": "Object Bank"
+   },
+   "amount_inr": null
+  },
+  {
+   "id": "T13",
+   "form": "Director joined",
+   "filed": "2021-06-01",
+   "financial_year": null,
+   "name": [
+    "A",
+    "List"
+   ]
+  },
+  {
+   "id": "T14",
+   "form": "Director joined",
+   "filed": "2021-07-01",
+   "financial_year": null,
+   "name": "<b>Not bold</b>"
+  },
+  {
+   "id": "T15",
+   "form": "Annual return",
+   "filed": "2021-11-28",
+   "financial_year": "2020-21",
+   "shareholders": "two"
+  },
+  {
+   "id": "T16",
+   "form": "Unknown new form",
+   "filed": "2022-02-02",
+   "financial_year": null,
+   "some_field": "some value"
+  },
+  {
+   "form": "Share allotment",
+   "financial_year": null,
+   "shares": -10,
+   "raised_inr": "none"
+  },
+  {},
+  null,
+  "just text",
+  42
+ ]
+}

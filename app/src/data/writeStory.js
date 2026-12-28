@@ -2,7 +2,7 @@
 // Each sentence comes from one rule. A rule only says what the filings show;
 // when they don't give a reason, the sentence says so.
 
-import { filedAmount, fy, joinWords, money, monthYear, numberWord, shortMoney } from '../format.js';
+import { capital, filedAmount, fy, joinWords, money, monthYear, numberWord, shortMoney } from '../format.js';
 import { LABEL } from './buildYears.js';
 import { findingId, unitMixUp } from './writeFindings.js';
 
@@ -98,7 +98,8 @@ function aboutTheAccounts(year, years, startedLastYear) {
   }
   if (year.revenue === null || year.profit === null) return 'Some figures in these accounts can’t be read, so we don’t compare this year.';
   if (!year.change) {
-    if (year.revenue <= 0) return 'The accounts show no revenue.';
+    if (year.revenue < 0) return 'Revenue is filed as a negative amount, so we don’t compare this year.';
+    if (year.revenue === 0) return 'The accounts show no revenue.';
     return year.events.some((e) => e.form === 'Incorporation')
       ? '' // aboutTheStart covers it
       : `The first accounts in this file show a ${year.profit < 0 ? 'loss' : 'profit'}.`;
@@ -145,10 +146,16 @@ function aboutMoneyRaised(year) {
 }
 
 function aboutLoans(year) {
-  return year.events
-    .filter((e) => ['Loan registered', 'Loan repaid'].includes(e.form) && e.amount_inr > 0)
-    .map((e) => `A ${shortMoney(e.amount_inr)} loan${e.lender ? ` from ${e.lender}` : ''} is ${e.form === 'Loan repaid' ? 'repaid' : 'registered'}.`)
-    .join(' ');
+  return ['registered', 'repaid'].map((what) => {
+    const loans = year.events.filter((e) => e.form === `Loan ${what}` && e.amount_inr > 0);
+    if (!loans.length) return '';
+    if (loans.length > 1) {
+      const total = loans.reduce((sum, e) => sum + e.amount_inr, 0);
+      return `${capital(numberWord(loans.length))} loans are ${what}, ${shortMoney(total)} in total.`;
+    }
+    const [{ amount_inr: amount, lender }] = loans;
+    return `A ${shortMoney(amount)} loan${lender ? ` from ${lender}` : ''} is ${what}.`;
+  }).filter(Boolean).join(' ');
 }
 
 // Makes clear that the accounts changed, not the business.

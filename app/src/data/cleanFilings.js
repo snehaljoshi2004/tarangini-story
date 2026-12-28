@@ -37,8 +37,19 @@ function toRupees(value, unit) {
   return isUsable ? Math.round(value * RUPEES_IN[unit]) : null;
 }
 
+// Text and number fields that hold something else (a list, an object) are treated as not given.
+// The page shows the original value in the filing list, so nothing is hidden.
+const TEXT_FIELDS = ['id', 'form', 'name', 'lender', 'note'];
+const NUMBER_FIELDS = ['capital_inr', 'raised_inr', 'amount_inr', 'shares', 'shareholders'];
+
+const readText = (value) => (['string', 'number'].includes(typeof value) && String(value).trim() ? String(value).trim() : undefined);
+const readNumber = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
+
 function cleanRecord(original) {
   const record = { ...original, original, date: readDate(original.filed) };
+  for (const field of TEXT_FIELDS) record[field] = readText(original[field]);
+  for (const field of NUMBER_FIELDS) record[field] = readNumber(original[field]);
+  if (Array.isArray(original.directors)) record.directors = original.directors.map(readText).filter(Boolean);
   if (original.form === 'Accounts') {
     record.revenueRupees = toRupees(original.revenue, original.unit);
     record.profitRupees = toRupees(original.profit, original.unit);
