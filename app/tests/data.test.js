@@ -212,7 +212,7 @@ describe('Other records', () => {
     expect(processFilings(load()).problems.map((p) => p.type)).toEqual([
       'loan-dates-conflict', 'unit-likely-wrong',
       'accounts-missing', 'accounts-filed-again', 'annual-returns-missing',
-      'duplicate-filing', 'mixed-units', 'not-in-date-order',
+      'duplicate-filing', 'mixed-formats', 'not-in-date-order',
     ]);
   });
 

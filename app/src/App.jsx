@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Chart from './components/Chart.jsx';
 import { Notes, Story } from './components/Story.jsx';
+import Findings from './components/Findings.jsx';
 import { DirectorsOnPhone, Header, Summary } from './components/Summary.jsx';
 import { processFilings } from './data/processFilings.js';
 import { writePageTitle } from './data/writeText.js';
@@ -56,6 +57,7 @@ export default function App() {
           <Notes result={result} />
           <Story result={result} />
           <DirectorsOnPhone directors={result.directors} />
+          <Findings result={result} />
         </>
       ) : (
         <p className="lead empty">No filings to show yet.</p>

@@ -49,6 +49,9 @@ export function monthYear(isoDate) {
   return `${MONTHS[month - 1]} ${year}`;
 }
 
+// "2020-01-20" -> "20 January 2020"
+export const fullDate = (isoDate) => `${Number(isoDate.slice(8))}${NBSP}${monthYear(isoDate)}`;
+
 // ["a", "b", "c"] -> "a, b and c"
 export function joinWords(words) {
   return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;

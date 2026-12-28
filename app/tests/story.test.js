@@ -35,7 +35,7 @@ describe('The story for the real file', () => {
     ['2021-22', null, 'The company is back in profit, with revenue about double FY 2019-20, two years earlier. These figures come from revised accounts that replaced the originals, with revenue higher and profit lower. The accounts changed, not the business.'],
     ['2022-23', null, 'Profit grows faster than revenue: 81% against 55%. The annual return lists five shareholders, up from two in FY 2017-18.'],
     ['2023-24', 'Likely', 'The amounts may have been recorded in lakhs instead of crore. In crore, revenue grows about 40% and the profit margin barely changes. In lakhs, as filed, revenue would fall by about 99%.'],
-    ['2024-25', null, 'Revenue is 76% higher than in FY 2022-23, the last year with a certain amount. The profit margin, 9.1%, is the highest on record.'],
+    ['2024-25', null, 'Revenue is 76% higher than in FY 2022-23. We compare with that year because the FY 2023-24 figures are uncertain. The profit margin, 9.1%, is the highest on record.'],
   ])('%s has the approved wording', (year, label, text) => {
     expect(entry(result, year)).toEqual({ year, label, text });
   });
@@ -48,7 +48,7 @@ describe('The story for the real file', () => {
 
   test('the loan is not mentioned in any year, only in the line below', () => {
     expect(entries(result).some((e) => /loan/i.test(e.text))).toBe(false);
-    expect(writeLoanLines(result).map(plain)).toEqual([
+    expect(writeLoanLines(result).map((line) => plain(line.text))).toEqual([
       'A ₹1.2 crore loan is not placed in any year here because its filing dates conflict.',
     ]);
   });

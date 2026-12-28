@@ -25,7 +25,14 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-h1, h2, h3, h4, p, dl, dd, ol { margin: 0; }
+h1, h2, h3, h4, p, dl, dd, ol, ul { margin: 0; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+strong { font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
 .page { max-width: 1080px; margin: 0 auto; padding: 20px 20px 48px; overflow-wrap: anywhere; }
 .small { font-size: 15px; line-height: 21px; color: var(--slate); }
@@ -112,6 +119,8 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .notes-list { display: grid; gap: 18px; }
 .note { padding-top: 12px; border-top: 1px solid var(--line); }
 .note .label { margin-top: 4px; }
+.note a { display: inline-block; padding: 4px 0; margin: -4px 0; }
+.more-notes { margin-top: 14px; }
 
 /* Year by year */
 .story { padding: 32px 0; border-top: 1px solid var(--line); }
@@ -123,6 +132,26 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .story-year h4 { font-size: 16px; font-weight: 600; }
 .story-year .label { margin-top: 4px; }
 .story-end { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* What we found */
+.findings { padding: 32px 0; border-top: 1px solid var(--line); }
+.findings h3 { margin: 28px 0 12px; font-size: 16px; color: var(--slate); }
+.findings article { scroll-margin-top: 16px; }
+.findings article:focus { outline: none; }
+.main-findings { display: grid; gap: 32px; }
+.main-findings article { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.main-findings h4 { font-size: 17px; line-height: 24px; font-weight: 600; text-wrap: balance; }
+.records { display: grid; gap: 10px; }
+.record { padding: 14px; background: var(--mist); }
+.record-likely { padding: 13px; background: none; border: 1px dashed var(--amber); }
+.record .label { margin-top: 2px; }
+.gaps { display: grid; gap: 20px; font-size: 15px; line-height: 23px; }
+.gaps article { padding-top: 10px; border-top: 1px solid #8893a1; }
+.gaps h4 { font-size: 16px; line-height: 24px; font-weight: 600; margin-bottom: 4px; }
+.gaps p + p { margin-top: 6px; }
+.findings button { margin-top: 20px; }
+.data-handling { display: grid; gap: 6px; padding-left: 20px; font-size: 15px; line-height: 23px; }
+.nothing-found { margin-top: 12px; }
 
 /* Loading, error and empty messages */
 .message { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 64px; }
@@ -164,6 +193,14 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   .story-year h4 { line-height: 26px; }
   .story-year .label { margin-top: 2px; }
   .story-end { margin-top: 0; padding-top: 16px; }
+
+  .findings { padding: 48px 0; }
+  .findings h3 { margin: 40px 0 16px; color: var(--ink); }
+  .main-findings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-findings article { gap: 12px; padding-top: 16px; }
+  .main-findings h4 { font-size: 18px; line-height: 26px; }
+  .records { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 15px; line-height: 24px; }
+  .gaps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 
   /* Chart: upright columns. --area is the height of the drawing area, --pad leaves space for values. */
   .columns { --pad: 32px; }

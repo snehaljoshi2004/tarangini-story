@@ -5,7 +5,7 @@
 // level 3 = how we handled the data
 
 import { LABEL } from './buildYears.js';
-import { startOfYear } from './cleanFilings.js';
+import { RUPEES_IN, startOfYear } from './cleanFilings.js';
 
 const ids = (records) => records.map((r) => r.id);
 
@@ -97,13 +97,19 @@ function sameIdDifferentDetails({ filings }) {
   }));
 }
 
-function mixedUnits({ filings }) {
-  const units = [...new Set(filings.filter((f) => f.form === 'Accounts' && f.unit).map((f) => f.unit))];
-  if (units.length < 2) return [];
+function mixedFormats({ filings }) {
+  const units = [...new Set(filings.filter((f) => f.form === 'Accounts' && Object.hasOwn(RUPEES_IN, f.unit)).map((f) => f.unit))];
+  const dates = filings.filter((f) => f.date).flatMap((f) => f.copies.map((c) => c.filed));
+  const hasTwoDateFormats = dates.some((d) => d.includes('/')) && dates.some((d) => d.includes('-'));
+  const found = [
+    units.length > 1 && `Accounts use different units: ${units.join(', ')}.`,
+    hasTwoDateFormats && 'Dates are written in two formats.',
+  ].filter(Boolean);
+  if (!found.length) return [];
   return [{
-    type: 'mixed-units', level: 3, label: LABEL.filed, filings: [],
-    found: `Accounts use different units: ${units.join(', ')}.`,
-    handled: 'Amounts are converted to one unit. The filed amounts are kept.',
+    type: 'mixed-formats', level: 3, label: LABEL.filed, filings: [], units, hasTwoDateFormats,
+    found: found.join(' '),
+    handled: 'Amounts and dates are converted to match. The originals are kept.',
   }];
 }
 
@@ -143,7 +149,7 @@ function recordsUnclear({ filings, unreadable }) {
 const RULES = [
   loanDatesConflict, unitLooksWrong,
   accountsMissing, accountsFiledAgain, annualReturnsMissing, figuresNotUsable, sameIdDifferentDetails, recordsUnclear,
-  sameFilingRepeated, mixedUnits, notInDateOrder,
+  sameFilingRepeated, mixedFormats, notInDateOrder,
 ];
 
 export function findProblems(data) {

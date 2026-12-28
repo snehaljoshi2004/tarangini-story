@@ -6,6 +6,7 @@ import { capital, numberWord } from '../format.js';
 import Label from './Label.jsx';
 
 const YEARS_AT_FIRST = 10;
+const NOTES_AT_MOST = 3;
 
 const LabelFor = ({ type }) => <Label type={type}>{type === 'Likely' ? 'Likely, not confirmed' : type}</Label>;
 
@@ -17,14 +18,15 @@ export function Notes({ result }) {
     <section className="notes" aria-labelledby="notes-title">
       <h2 id="notes-title">{count} to know about these records</h2>
       <div className="notes-list">
-        {notes.map((note) => (
-          <div className="note" key={note.title}>
-            <h3>{note.title}</h3>
+        {notes.slice(0, NOTES_AT_MOST).map((note) => (
+          <div className="note" key={note.findingId}>
+            <h3><a href={`#${note.findingId}`}>{note.title}</a></h3>
             <p>{note.text}</p>
             <LabelFor type={note.label} />
           </div>
         ))}
       </div>
+      {notes.length > NOTES_AT_MOST && <p className="more-notes"><a href="#findings">See all {notes.length}</a></p>}
     </section>
   );
 }
@@ -62,7 +64,9 @@ export function Story({ result }) {
           {showAll ? `Show the latest ${YEARS_AT_FIRST} years` : `Show all ${years.length} years`}
         </button>
       )}
-      {writeLoanLines(result).map((line) => <p className="story-end" key={line}>{line}</p>)}
+      {writeLoanLines(result).map((line) => (
+        <p className="story-end" key={line.findingId}>{line.text} <a href={`#${line.findingId}`}>See the loan records</a></p>
+      ))}
     </section>
   );
 }

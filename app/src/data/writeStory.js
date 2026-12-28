@@ -4,6 +4,7 @@
 
 import { filedAmount, fy, joinWords, money, monthYear, numberWord, shortMoney } from '../format.js';
 import { LABEL } from './buildYears.js';
+import { findingId, unitMixUp } from './writeFindings.js';
 
 const COSTS = 'costs (revenue minus profit)';
 const upTo = (n, decimals = 0) => `${Math.abs(n).toFixed(decimals)}%`;
@@ -72,9 +73,6 @@ function compareYears(year, earlier, startedLastYear) {
   return bothProfitable(change);
 }
 
-// "recorded in lakhs instead of crore", or the other way round
-const unitMixUp = (unit) => (unit === 'lakhs' ? 'recorded in lakhs instead of crore' : 'recorded in crore instead of lakhs');
-
 function doubtfulUnit(year, earlier) {
   const [likely, filed] = year.unit === 'lakhs' ? ['crore', 'lakhs'] : ['lakhs', 'crore'];
   const asFiled = ((year.filed.revenue - earlier.revenue) / earlier.revenue) * 100;
@@ -112,7 +110,8 @@ function aboutTheAccounts(year, years, startedLastYear) {
     const certain = year.changeFromLastCertainYear;
     const result = year.profit < 0 ? 'The company makes a loss.' : '';
     if (!certain) return result || 'The company makes a profit.';
-    return `Revenue is ${comparedWith(certain.revenuePercent, certain.from)}, the last year with a certain amount. ${result}`.trim();
+    return `Revenue is ${comparedWith(certain.revenuePercent, certain.from)}. `
+      + `We compare with that year because the FY ${year.change.from} figures are uncertain. ${result}`.trim();
   }
   return compareYears(year, earlier, startedLastYear);
 }
@@ -249,7 +248,7 @@ export function writeNotes({ problems, years, filings }) {
   const notes = problems.filter((p) => p.level === 1).map((p) => {
     if (p.type === 'loan-dates-conflict') {
       return {
-        type: p.type, label: LABEL.notKnown,
+        findingId: findingId(p), type: p.type, label: LABEL.notKnown,
         title: `The status of a ${loanAmount(p, filings)} loan can’t be confirmed`,
         text: 'The filing dates conflict, so we can’t say if money is still owed.',
       };
@@ -258,13 +257,13 @@ export function writeNotes({ problems, years, filings }) {
     const filed = filedAmount(year.filedAs.revenue, year.unit);
     if (p.type === 'unit-likely-wrong') {
       return {
-        type: p.type, label: LABEL.likely,
+        findingId: findingId(p), type: p.type, label: LABEL.likely,
         title: tidy(`FY ${p.year} may have been ${unitMixUp(year.unit)}`),
         text: `The filing says ${filed} in revenue. ${money(year.revenue)} fits the years before and after it much better.`,
       };
     }
     return {
-      type: p.type, label: LABEL.notKnown,
+      findingId: findingId(p), type: p.type, label: LABEL.notKnown,
       title: tidy(`FY ${p.year}: unit needs checking`),
       text: tidy(`The filing says ${filed} in revenue, very different from FY ${year.unitComparedWith[0]}. It may have been ${unitMixUp(year.unit)}, or the change may be real.`),
     };
@@ -276,5 +275,8 @@ export function writeNotes({ problems, years, filings }) {
 export function writeLoanLines({ problems, filings }) {
   return problems
     .filter((p) => p.type === 'loan-dates-conflict')
-    .map((p) => `A ${loanAmount(p, filings)} loan is not placed in any year here because its filing dates conflict.`);
+    .map((p) => ({
+      findingId: findingId(p),
+      text: `A ${loanAmount(p, filings)} loan is not placed in any year here because its filing dates conflict.`,
+    }));
 }
