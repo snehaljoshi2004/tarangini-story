@@ -2,7 +2,9 @@
 
 Turns one made-up company's filings into a story a business owner can understand in a minute.
 
-**Status:** all sections of the page are built. Publishing comes next.
+**Live page:** https://snehaljoshi2004.github.io/tarangini-story/
+
+It opens without signing in and works on a phone and a laptop.
 
 ## Run it on your PC
 
@@ -20,17 +22,17 @@ npm run dev
 
 ## Test files
 
-These show how the page handles unusual data. Start the page with `npm run dev`, then open:
+The real data doesn't cover every problem a file can have, so I added five test files. Each one opens from its own link:
 
-| Link | What it shows |
+| Test | What it shows |
 |---|---|
-| http://localhost:5173/?data=empty | No filings |
-| http://localhost:5173/?data=wrong | Bad dates, unknown units, text instead of numbers, missing fields |
-| http://localhost:5173/?data=broken | A file that is not valid JSON |
-| http://localhost:5173/?data=long | A very long company name, director and lender |
-| http://localhost:5173/?data=many | 40 years and more than 200 filings |
+| [Empty filings](https://snehaljoshi2004.github.io/tarangini-story/?data=empty) | The company has no filings. The page says so instead of showing an empty chart or zeros. |
+| [Wrong or missing values](https://snehaljoshi2004.github.io/tarangini-story/?data=wrong) | Bad dates, unknown units, text instead of numbers and missing fields. The page keeps working, and lists what it couldn't use. |
+| [Broken file](https://snehaljoshi2004.github.io/tarangini-story/?data=broken) | The file is not valid JSON. The page shows a clear message and a "Try again" button. |
+| [Very long names](https://snehaljoshi2004.github.io/tarangini-story/?data=long) | A very long company name, director and lender. The text wraps and nothing is cut off. |
+| [Many years and filings](https://snehaljoshi2004.github.io/tarangini-story/?data=many) | 40 years and more than 200 filings. The page shows the latest years first, with buttons to see the rest. |
 
-The files are in `app/public/data/tests`. Only these names work, and each page says it shows test data.
+The files are in `app/public/data/tests`. Only these names work, and each page says it shows test data. On your PC, use the same ending, for example http://localhost:5173/?data=empty.
 
 ## How the data is processed
 
@@ -68,3 +70,17 @@ The files are in `app/public/data/tests`. Only these names work, and each page s
 - Two wrong units in a row could be missed.
 - The unit check covers mix-ups between lakhs and crores only.
 - The story covers the years between the first and last financial year in the file. Events outside those years are not told in the story.
+
+## How I used AI
+
+I built this project with Claude, in one long chat. Claude wrote the code, the tests and most of the wording, including this README. My part was deciding what to build, checking the results and asking for changes.
+
+- **Data first:** I asked Claude to study the filings before any design or code. I had already noticed the duplicate filing, the loan dates and the change of unit, and asked it to check those and look for more.
+- **Decisions I made:** I wanted a clear difference between what is filed, calculated, likely and not known. Claude suggested keeping the loan status unclear and showing the FY 2023-24 amount as likely, and I agreed because the file can't confirm either one.
+- **Things I questioned:** I asked what would happen if the latest year had the wrong unit, because the first version of that rule would have missed it. I also pointed out a headline that made FY 2019-20 sound like the only loss, and a story that mostly repeated the chart.
+- **Design:** I reviewed the layouts before coding started, then asked for changes to the colours, the headline, the order of the sections and the phone version.
+- **Testing:** I ran the tests on my PC as the project grew, checked the page on my own phone, and changed the loan date to see whether the results changed correctly.
+
+The page itself doesn't use AI. Its text comes from fixed rules, so the same file always gives the same result.
+
+The full AI conversations are in the [`ai-chats`](ai-chats) folder.
