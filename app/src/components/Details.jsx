@@ -1,8 +1,9 @@
 // The two sections that stay closed until someone opens them:
 // all filings by date, and the detailed figures with our assumptions.
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { writeAssumptions, writeChanges, writeFigures, writeOpenQuestions, writeTimeline } from '../data/writeDetails.js';
+import { Fold, useIsPhone } from './Fold.jsx';
 import Label from './Label.jsx';
 
 const FILINGS_AT_FIRST = 50;
@@ -96,48 +97,63 @@ function Timeline({ result }) {
   );
 }
 
-function Figures({ result }) {
+// The parts of the detailed figures, in order. Parts with nothing to show are left out.
+function figureParts(result) {
   const { years } = result;
   const questions = writeOpenQuestions(result);
   const assumptions = writeAssumptions(result);
+  return [
+    {
+      title: 'What the labels mean',
+      content: (
+        <dl className="meanings">
+          {MEANINGS.map(([type, text]) => <div key={type}><dt><Label type={type} /></dt><dd>{text}</dd></div>)}
+        </dl>
+      ),
+    },
+    years.length > 0 && {
+      title: 'Figures for each year',
+      content: <Table caption="Figures for each year" columns={FIGURES} rows={writeFigures(years)} />,
+    },
+    years.length > 0 && {
+      title: 'Changes we calculated',
+      content: (
+        <>
+          <ul>
+            <li>Change = (this year − earlier year) ÷ earlier year.</li>
+            <li>Costs = revenue − profit. The file has no cost figure.</li>
+            <li>Profit margin = profit ÷ revenue. It is the same whether a year is read in lakhs or crore, so it is always Calculated.</li>
+          </ul>
+          <Table caption="Changes we calculated" columns={CHANGES} rows={writeChanges(years)} />
+        </>
+      ),
+    },
+    assumptions.length > 0 && {
+      title: 'Assumptions we made',
+      content: <ul>{assumptions.map((a) => <li key={a.text}>{a.text}{a.label && <> <Label type={a.label} /></>}</li>)}</ul>,
+    },
+    questions.length > 0 && {
+      title: 'What this file can’t tell us',
+      content: (
+        <>
+          <Label type="Not known" />
+          <ul>{questions.map((q) => <li key={q}>{q}</li>)}</ul>
+        </>
+      ),
+    },
+  ].filter(Boolean);
+}
+
+function Figures({ result }) {
+  const isPhone = useIsPhone();
   return (
     <details id="figures">
       <summary>See detailed figures and our assumptions</summary>
       <div className="details-body">
-        <h3>What the labels mean</h3>
-        <dl className="meanings">
-          {MEANINGS.map(([type, text]) => <div key={type}><dt><Label type={type} /></dt><dd>{text}</dd></div>)}
-        </dl>
-
-        {years.length > 0 && (
-          <>
-            <h3>Figures for each year</h3>
-            <Table caption="Figures for each year" columns={FIGURES} rows={writeFigures(years)} />
-
-            <h3>Changes we calculated</h3>
-            <ul>
-              <li>Change = (this year − earlier year) ÷ earlier year.</li>
-              <li>Costs = revenue − profit. The file has no cost figure.</li>
-              <li>Profit margin = profit ÷ revenue. It is the same whether a year is read in lakhs or crore, so it is always Calculated.</li>
-            </ul>
-            <Table caption="Changes we calculated" columns={CHANGES} rows={writeChanges(years)} />
-          </>
-        )}
-
-        {assumptions.length > 0 && (
-          <>
-            <h3>Assumptions we made</h3>
-            <ul>{assumptions.map((a) => <li key={a.text}>{a.text}{a.label && <> <Label type={a.label} /></>}</li>)}</ul>
-          </>
-        )}
-
-        {questions.length > 0 && (
-          <>
-            <h3>What this file can’t tell us</h3>
-            <Label type="Not known" />
-            <ul>{questions.map((q) => <li key={q}>{q}</li>)}</ul>
-          </>
-        )}
+        {figureParts(result).map(({ title, content }) => (isPhone
+          ? <Fold key={title} group="figures" title={<h3>{title}</h3>}>{content}</Fold>
+          : <Fragment key={title}><h3>{title}</h3>{content}</Fragment>
+        ))}
       </div>
     </details>
   );

@@ -141,9 +141,9 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .main-findings { display: grid; gap: 32px; }
 .main-findings article { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 14px; border-top: 2px solid var(--ink); }
 .main-findings h4 { font-size: 17px; line-height: 24px; font-weight: 600; text-wrap: balance; }
-.records { display: grid; gap: 10px; }
-.record { padding: 14px; background: var(--mist); }
-.record-likely { padding: 13px; background: none; border: 1px dashed var(--amber); }
+.records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 15px; line-height: 23px; }
+.record { padding: 12px; background: var(--mist); }
+.record-likely { padding: 11px; background: none; border: 1px dashed var(--amber); }
 .record .label { margin-top: 2px; }
 .gaps { display: grid; gap: 20px; font-size: 15px; line-height: 23px; }
 .gaps article { padding-top: 10px; border-top: 1px solid #8893a1; }
@@ -153,13 +153,25 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; }
 .data-handling { display: grid; gap: 6px; padding-left: 20px; font-size: 15px; line-height: 23px; }
 .nothing-found { margin-top: 12px; }
 
+/* Titles that open with a tap. Only used on a phone, see Fold.jsx. */
+.fold { border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.fold:last-child { border-bottom: 1px solid var(--line); }
+.fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: '+'; font-size: 22px; font-weight: 400; }
+.fold[open] > summary::after { content: '−'; }
+.fold > summary :is(h3, h4) { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+.fold[open] > summary :is(h3, h4) { font-weight: 600; }
+.fold-body { padding: 2px 0 16px; }
+.gaps:has(.fold) { gap: 0; }
+
 /* Closed sections: all filings, and detailed figures */
 .details { border-top: 1px solid var(--ink); }
-.details details { border-bottom: 1px solid var(--line); }
-.details summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-weight: 600; cursor: pointer; list-style: none; }
-.details summary::-webkit-details-marker { display: none; }
-.details summary::after { content: '+'; font-size: 24px; font-weight: 400; }
-.details details[open] > summary::after { content: '−'; }
+.details > details { border-bottom: 1px solid var(--line); }
+.details > details > summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-weight: 600; cursor: pointer; list-style: none; }
+.details > details > summary::-webkit-details-marker { display: none; }
+.details > details > summary::after { content: '+'; font-size: 24px; font-weight: 400; }
+.details > details[open] > summary::after { content: '−'; }
 .details-body { padding: 4px 0 32px; font-size: 15px; line-height: 23px; }
 .details-body h3 { margin: 28px 0 10px; font-size: 16px; }
 .details-body h3:first-child { margin-top: 4px; }
@@ -230,10 +242,12 @@ button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; backg
   .main-findings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .main-findings article { gap: 12px; padding-top: 16px; }
   .main-findings h4 { font-size: 18px; line-height: 26px; }
-  .records { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 15px; line-height: 24px; }
+  .records { gap: 12px; line-height: 24px; }
+  .record { padding: 14px; }
+  .record-likely { padding: 13px; }
   .gaps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 
-  .details summary { min-height: 64px; font-size: 17px; }
+  .details > details > summary { min-height: 64px; font-size: 17px; }
   .meanings { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
   .table { display: table; table-layout: fixed; }
   .table tbody { display: table-row-group; }

@@ -56,6 +56,7 @@ describe('The other findings', () => {
   });
 
   test('data handling is a short list', () => {
+    expect(data.map((d) => d.title)).toEqual(['S1081 is in the file twice', 'Mixed units and date formats', 'Records out of date order']);
     expect(data.map((d) => `${d.found} ${d.handled}`)).toEqual([
       'Filing S1081 appears twice, with its date written as 29/10/2019 and 2019-10-29. We count it once.',
       'Amounts are in rupees, lakhs and crores, and dates are written in two ways. We convert them to match and keep the originals.',

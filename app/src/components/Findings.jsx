@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { writeFindings } from '../data/writeFindings.js';
+import { Fold, useIsPhone } from './Fold.jsx';
 import Label from './Label.jsx';
 
 const GAPS_AT_FIRST = 6;
@@ -27,6 +28,7 @@ function RecordBox({ record }) {
 
 export default function Findings({ result }) {
   const [showAll, setShowAll] = useState(false);
+  const isPhone = useIsPhone();
   const { main, gaps, data } = writeFindings(result);
   const shownGaps = showAll ? gaps : gaps.slice(0, GAPS_AT_FIRST);
 
@@ -59,12 +61,16 @@ export default function Findings({ result }) {
         <>
           <h3>Gaps and changes in the records</h3>
           <div className="gaps">
-            {shownGaps.map((finding, i) => (
+            {shownGaps.map((finding, i) => (isPhone ? (
+              <Fold id={finding.id} key={`${finding.id}-${i}`} title={<h4>{finding.title}</h4>}>
+                <FoundAndHandled finding={finding} />
+              </Fold>
+            ) : (
               <article id={finding.id} key={`${finding.id}-${i}`}>
                 <h4>{finding.title}</h4>
                 <FoundAndHandled finding={finding} />
               </article>
-            ))}
+            )))}
           </div>
           {gaps.length > GAPS_AT_FIRST && (
             <button type="button" onClick={() => setShowAll(!showAll)}>
@@ -77,9 +83,17 @@ export default function Findings({ result }) {
       {data.length > 0 && (
         <>
           <h3>How we handled the data</h3>
-          <ul className="data-handling">
-            {data.map(({ found, handled }) => <li key={found}>{found} {handled}</li>)}
-          </ul>
+          {isPhone ? (
+            <div className="gaps">
+              {data.map((finding) => (
+                <Fold key={finding.found} title={<h4>{finding.title}</h4>}><FoundAndHandled finding={finding} /></Fold>
+              ))}
+            </div>
+          ) : (
+            <ul className="data-handling">
+              {data.map(({ found, handled }) => <li key={found}>{found} {handled}</li>)}
+            </ul>
+          )}
         </>
       )}
     </section>

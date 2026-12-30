@@ -140,7 +140,7 @@ function dataLine(problem, { filings }) {
     const times = copies.length === 2 ? 'twice' : `${numberWord(copies.length)} times`;
     const dates = [...new Set(copies.map((c) => c.filed))];
     const written = dates.length > 1 ? `, with its date written as ${joinWords(dates)}` : '';
-    return { found: `Filing ${id} appears ${times}${written}.`, handled: 'We count it once.' };
+    return { title: `${id} is in the file ${times}`, found: `Filing ${id} appears ${times}${written}.`, handled: 'We count it once.' };
   }
   if (problem.type === 'mixed-formats') {
     const parts = [
@@ -148,9 +148,10 @@ function dataLine(problem, { filings }) {
       problem.hasTwoDateFormats && 'dates are written in two ways',
     ].filter(Boolean);
     const text = parts.join(', and ');
-    return { found: `${text[0].toUpperCase()}${text.slice(1)}.`, handled: 'We convert them to match and keep the originals.' };
+    const mixed = [problem.units.length > 1 && 'units', problem.hasTwoDateFormats && 'date formats'].filter(Boolean);
+    return { title: `Mixed ${joinWords(mixed)}`, found: `${text[0].toUpperCase()}${text.slice(1)}.`, handled: 'We convert them to match and keep the originals.' };
   }
-  return { found: problem.found, handled: `We sort them by filing date.` };
+  return { title: 'Records out of date order', found: problem.found, handled: 'We sort them by filing date.' };
 }
 
 export function writeFindings(result) {
